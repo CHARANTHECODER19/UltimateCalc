@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Max Hub Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+--bg:#f1f3f4; --card:#fff; --text:#202124; --sub:#5f6368; --primary:#1a73e8;
+}
+body.dark{
+--bg:#202124; --card:#303134; --text:#e8eaed; --sub:#9aa0a6; --primary:#8ab4f8;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Roboto,sans-serif;}
+body{background:var(--bg);color:var(--text);display:flex;min-height:100vh;transition:.3s;}
+.sidebar{
+width:250px;background:var(--card);padding:20px;display:flex;flex-direction:column;gap:15px;box-shadow:2px 0 8px rgba(0,0,0,.1);}
+.sidebar h1{font-size:1.5rem;font-weight:500;margin-bottom:20px;text-align:center;}
+.sidebar button{display:flex;align-items:center;gap:10px;padding:10px;border:none;border-radius:12px;background:#e8eaed;color:#202124;cursor:pointer;font-weight:500;}
+.sidebar button.active, .sidebar button:hover{background:var(--primary);color:#fff;}
+.main{flex:1;padding:20px;overflow:auto;}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.15);margin-bottom:20px;transition:.2s;}
+.card h2{font-size:1.1rem;font-weight:500;margin-bottom:10px;}
+input,select,button{width:100%;padding:10px;margin:6px 0;border-radius:20px;border:1px solid #dadce0;font-size:.9rem;background:none;color:var(--text);}
+button{background:var(--primary);color:#fff;cursor:pointer;}
+button:hover{opacity:.9;}
+.result{margin-top:10px;font-weight:500;}
+#display{width:100%;height:50px;font-size:1.2rem;padding:10px;border:none;outline:none;text-align:right;margin-bottom:10px;background:#f8f9fa;border-radius:10px;}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.grid button{padding:15px;border-radius:10px;border:none;background:#e8eaed;cursor:pointer;}
+.grid button.op{background:#d2e3fc;color:#174ea6;}
+.grid button.equal{background:var(--primary);color:#fff;}
+.toggle{border:none;background:var(--primary);color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;margin-top:20px;}
+@media(max-width:900px){body{flex-direction:column;}.sidebar{width:100%;flex-direction:row;overflow-x:auto;padding:10px;} .sidebar button{flex:1;justify-content:center;white-space:nowrap;}}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h1>Life Max Hub</h1>
+<button class="active" onclick="showTab('calculator')"><i class="fas fa-calculator"></i>Calculator</button>
+<button onclick="showTab('converter')"><i class="fas fa-ruler-combined"></i>Converter</button>
+<button onclick="showTab('date')"><i class="fas fa-calendar"></i>Date & Time</button>
+<button onclick="showTab('finance')"><i class="fas fa-coins"></i>Finance</button>
+<button onclick="showTab('health')"><i class="fas fa-heartbeat"></i>Health</button>
+<button onclick="showTab('daily')"><i class="fas fa-star"></i>Daily Tools</button>
+<button onclick="showTab('extras')"><i class="fas fa-wand-magic-sparkles"></i>Extras</button>
+<button class="toggle" onclick="toggleMode()">☀ / 🌙</button>
+</div>
+
+<div class="main">
+<!-- Scientific Calculator -->
+<div class="card tab" id="calculator">
+<h2>Scientific Calculator</h2>
+<input id="display" readonly>
+<div class="grid">
+<button onclick="clr()">C</button>
+<button onclick="del()">⌫</button>
+<button onclick="add('(')">(</button>
+<button onclick="add(')')">)</button>
+<button onclick="add('sin(')">sin</button>
+<button onclick="add('cos(')">cos</button>
+<button onclick="add('tan(')">tan</button>
+<button onclick="add('/')">÷</button>
+<button onclick="add('log(')">log</button>
+<button onclick="add('ln(')">ln</button>
+<button onclick="add('*')">×</button>
+<button onclick="add('-')">−</button>
+<button onclick="add('√(')">√</button>
+<button onclick="add('^')">xʸ</button>
+<button onclick="add('+')">+</button>
+<button onclick="calc()" class="equal">=</button>
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button onclick="add('%')">%</button>
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button onclick="add('π')">π</button>
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button onclick="add('e')">e</button>
+<button onclick="add('0')" style="grid-column:span 2">0</button>
+<button onclick="add('.')">.</button>
+</div>
+</div>
+
+<!-- Unit Converter -->
+<div class="card tab" id="converter" style="display:none">
+<h2>Unit Converter</h2>
+<select id="type" onchange="updateUnits()">
+<option value="length">Length</option>
+<option value="weight">Weight</option>
+<option value="temp">Temperature</option>
+<option value="speed">Speed</option>
+<option value="time">Time</option>
+</select>
+<input type="number" id="value" placeholder="Enter value" oninput="convert()">
+<select id="from"></select>
+<select id="to"></select>
+<div class="result" id="result">Result:</div>
+</div>
+
+<!-- Date & Time Calculator -->
+<div class="card tab" id="date" style="display:none">
+<h2>Date & Time Calculator</h2>
+<label>Calculate Age:</label>
+<input type="date" id="dob" onchange="calcAge()">
+<div class="result" id="ageResult"></div>
+<label>Days Between Dates:</label>
+<input type="date" id="date1">
+<input type="date" id="date2">
+<button onclick="daysBetween()">Calculate</button>
+<div class="result" id="daysResult"></div>
+<label>Day of Week:</label>
+<input type="date" id="dow">
+<button onclick="dayOfWeek()">Find Day</button>
+<div class="result" id="dowResult"></div>
+<label>Leap Year Check:</label>
+<input type="number" id="year" placeholder="Enter year">
+<button onclick="leapCheck()">Check</button>
+<div class="result" id="leapResult"></div>
+<label>Add/Subtract Days:</label>
+<input type="date" id="baseDate">
+<input type="number" id="daysAdd" placeholder="Number of days">
+<button onclick="addDays()">Compute</button>
+<div class="result" id="addResult"></div>
+</div>
+
+<!-- Finance -->
+<div class="card tab" id="finance" style="display:none">
+<h2>Finance Toolkit</h2>
+<input type="number" id="principal" placeholder="Principal (₹)">
+<input type="number" id="rate" placeholder="Annual Interest Rate (%)">
+<input type="number" id="months" placeholder="Duration (Months)">
+<button onclick="calculateEMI()">Calculate EMI</button>
+<div class="result" id="emiResult"></div>
+<input type="number" id="saveAmount" placeholder="Monthly Savings (₹)">
+<input type="number" id="saveRate" placeholder="Annual Interest Rate (%)">
+<input type="number" id="saveYears" placeholder="Years">
+<button onclick="calculateSavings()">Calculate Savings</button>
+<div class="result" id="saveResult"></div>
+</div>
+
+<!-- Health -->
+<div class="card tab" id="health" style="display:none">
+<h2>Health Toolkit</h2>
+<input type="number" id="bmiWeight" placeholder="Weight (kg)">
+<input type="number" id="bmiHeight" placeholder="Height (m)">
+<button onclick="calculateBMI()">BMI</button>
+<div class="result" id="bmiResult"></div>
+<input type="number" id="bmrWeight" placeholder="Weight (kg)">
+<input type="number" id="bmrHeight" placeholder="Height (cm)">
+<input type="number" id="bmrAge" placeholder="Age">
+<select id="bmrGender"><option value="male">Male</option><option value="female">Female</option></select>
+<button onclick="calculateBMR()">BMR</button>
+<div class="result" id="bmrResult"></div>
+<input type="number" id="iwHeight" placeholder="Height (cm)">
+<select id="iwGender"><option value="male">Male</option><option value="female">Female</option></select>
+<button onclick="idealWeight()">Ideal Weight</button>
+<div class="result" id="iwResult"></div>
+</div>
+
+<!-- Daily Tools -->
+<div class="card tab" id="daily" style="display:none">
+<h2>Daily Life Tools</h2>
+<button onclick="showMsg('Take small steps daily, progress matters')">Life Advice</button>
+<button onclick="showMsg('Breathe slowly, stay calm')">Mental Support</button>
+<button onclick="showMsg('Focus 25 min then break 5 min')">Pomodoro Timer</button>
+<div class="result" id="dailyMsg"></div>
+</div>
+
+<!-- Extras -->
+<div class="card tab" id="extras" style="display:none">
+<h2>Extras</h2>
+<button onclick="showMsg('Generated Password: '+Math.random().toString(36).slice(-10))">Password Generator</button>
+<div class="result" id="extrasMsg"></div>
+</div>
+
+</div>
+
+<script>
+// Tab Navigation
+function showTab(tab){
+document.querySelectorAll('.tab').forEach(t=>t.style.display='none');
+document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));
+document.getElementById(tab).style.display='block';
+event.currentTarget.classList.add('active');
+}
+// Dark Mode
+function toggleMode(){document.body.classList.toggle('dark');}
+
+// Scientific Calculator
+let d=document.getElementById("display");
+function add(v){d.value+=v;}
+function clr(){d.value="";}
+function del(){d.value=d.value.slice(0,-1);}
+function calc(){try{let exp=d.value.replace(/π/g,"Math.PI").replace(/e/g,"Math.E").replace(/√/g,"Math.sqrt").replace(/sin/g,"Math.sin").replace(/cos/g,"Math.cos").replace(/tan/g,"Math.tan").replace(/log/g,"Math.log10").replace(/ln/g,"Math.log").replace(/\^/g,"**");d.value=eval(exp);}catch{d.value="Error";}}
+
+// Unit Converter
+const units={length:{m:1,km:1000,mile:1609,ft:0.3048},weight:{kg:1,g:0.001,lb:0.4536},speed:{mps:1,kmph:0.2778,mph:0.447},time:{sec:1,min:60,hr:3600}};
+function updateUnits(){let t=type.value;from.innerHTML="";to.innerHTML="";if(t==="temp"){["C","F","K"].forEach(u=>{from.add(new Option(u,u));to.add(new Option(u,u));});}else{Object.keys(units[t]).forEach(u=>{from.add(new Option(u,u));to.add(new Option(u,u));});}convert();}
+function convert(){let v=parseFloat(value.value);if(isNaN(v)){result.innerText="Result:";return;}if(type.value==="temp"){let r;if(from.value==="C" && to.value==="F")r=v*9/5+32;else if(from.value==="F" && to.value==="C")r=(v-32)*5/9;else if(from.value==="C" && to.value==="K")r=v+273.15;else if(from.value==="K" && to.value==="C")r=v-273.15;else r=v;result.innerText="Result: "+r.toFixed(3);return;}let base=v*units[type.value][from.value];let out=base/units[type.value][to.value];result.innerText="Result: "+out.toFixed(4);}
+updateUnits();
+
+// Date & Time
+function calcAge(){let d=new Date(dob.value);if(!dob.value){ageResult.innerText="";return;}let now=new Date();let y=now.getFullYear()-d.getFullYear();let m=now.getMonth()-d.getMonth();let day=now.getDate()-d.getDate();if(day<0){m--;day+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}if(m<0){y--;m+=12;}ageResult.innerText=`Age: ${y} years, ${m} months, ${day} days`;}
+function daysBetween(){let d1=new Date(date1.value),d2=new Date(date2.value);if(!date1.value||!date2.value){daysResult.innerText="";return;}let diff=Math.abs(d2-d1)/(1000*3600*24);daysResult.innerText=`Days between: ${diff} days`;}
+function dayOfWeek(){let d=new Date(dow.value);if(!dow.value){dowResult.innerText="";return;}let days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];dowResult.innerText=`Day: ${days[d.getDay()]}`;}
+function leapCheck(){let y=parseInt(year.value);if(!y){leapResult.innerText="";return;}leapResult.innerText=((y%4==0 && y%100!=0)||y%400==0)?`${y} is Leap Year`:`${y} is Not Leap Year`;}
+function addDays(){let d=new Date(baseDate.value);let n=parseInt(daysAdd.value);if(!baseDate.value||isNaN(n)){addResult.innerText="";return;}d.setDate(d.getDate()+n);addResult.innerText=`Resulting Date: ${d.toDateString()}`;}
+
+// Finance
+function calculateEMI(){let P=Number(principal.value);let r=Number(rate.value)/12/100;let n=Number(months.value);let emi=(P*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);emiResult.innerText="EMI: ₹"+emi.toFixed(2);}
+function calculateSavings(){let P=Number(saveAmount.value);let r=Number(saveRate.value)/100/12;let n=Number(saveYears.value)*12;let total=P*((Math.pow(1+r,n)-1)/r);saveResult.innerText="Total Savings: ₹"+total.toFixed(2);}
+
+// Health
+function calculateBMI(){let w=Number(bmiWeight.value);let h=Number(bmiHeight.value);let bmi=w/(h*h);bmiResult.innerText="BMI: "+bmi.toFixed(2);}
+function calculateBMR(){let w=Number(bmrWeight.value);let h=Number(bmrHeight.value);let a=Number(bmrAge.value);let gender=bmrGender.value;let bmr=0;if(gender==="male")bmr=88.36+13.4*w+4.8*h-5.7*a;else bmr=447.6+9.2*w+3.1*h-4.3*a;bmrResult.innerText="BMR: "+bmr.toFixed(2)+" cal/day";}
+function idealWeight(){let h=Number(iwHeight.value);let gender=iwGender.value;let iw=0;if(gender==="male")iw=50+0.91*(h-152.4);else iw=45.5+0.91*(h-152.4);iwResult.innerText="Ideal Weight: "+iw.toFixed(1)+" kg";}
+
+// Daily & Extras
+function showMsg(t){dailyMsg.innerText=t;extrasMsg.innerText=t;}
+</script>
+
+</body>
+</html>
